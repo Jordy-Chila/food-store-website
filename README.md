@@ -34,7 +34,8 @@ La primera vez, con `npm run dev`, `/admin/` pide crear la cuenta de administrad
 A cualquiera se le puede marcar además «puede facturar». Anular facturas es solo del administrador.
 
 - **Los datos están en `datos/`** (`shopeat.db` y `fotos/`). No va en git: haz copia de esa carpeta, con el servidor parado.
-- **La facturación es de uso interno.** No firma ni envía nada a Hacienda. Antes de usarla como factura legal, consúltalo con quien lleve la contabilidad.
+- **La facturación es de uso interno.** No firma ni envía nada a la autoridad fiscal. Antes de usarla como factura legal, consúltalo con quien lleve la contabilidad.
+- Todo va en dólares. La moneda y su formato se deciden en un solo sitio: `dinero`, en `shared/factura.ts`.
 - Los precios llevan el impuesto incluido. El porcentaje empieza en 0 y se pone en «Datos de la factura».
 - Las facturas no se editan ni se borran, se anulan. Los productos se retiran.
 - Una caja de 6 resta 6 galletas del inventario.

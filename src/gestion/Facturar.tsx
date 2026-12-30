@@ -53,7 +53,7 @@ function Papel({ factura, ajustes }: { factura: Factura; ajustes: Ajustes }) {
           <>
             <dt>Base</dt>
             <dd>{dinero(base)}</dd>
-            <dt>Impuesto ({String(factura.impuesto).replace('.', ',')} %)</dt>
+            <dt>Impuesto ({factura.impuesto} %)</dt>
             <dd>{dinero(cuota)}</dd>
           </>
         )}

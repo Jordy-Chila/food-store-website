@@ -1,3 +1,5 @@
+import { dinero } from '../../shared/factura'
+
 const PREPARATION_MINUTES = 15
 
 /** Hora de recogida en formato 24 h: la hora dada más 15 minutos. */
@@ -7,5 +9,4 @@ export function pickupTime(now: Date): string {
   return `${two(ready.getHours())}:${two(ready.getMinutes())}`
 }
 
-const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-export const formatPrice = (value: number) => euros.format(value)
+export const formatPrice = (value: number) => dinero(Math.round(value * 100))

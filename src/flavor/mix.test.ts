@@ -54,7 +54,7 @@ describe('stateAt', () => {
 })
 
 describe('FLAVORS', () => {
-  it('trae seis bebidas a 4,40 €', () => {
+  it('trae seis bebidas a $4.40', () => {
     expect(FLAVORS.map((f) => f.name)).toEqual(['Matcha', 'Caramelo', 'Fresa', 'Mango', 'Arándano', 'Cacao'])
     expect(FLAVORS.every((f) => f.price === 4.4)).toBe(true)
   })

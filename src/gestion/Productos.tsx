@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { aCentimos, dinero } from '../../shared/factura'
+import { aCentavos, dinero } from '../../shared/factura'
 import { puede } from '../../shared/permisos'
 import { CATEGORIAS, type Categoria, type Producto, type Usuario } from '../../shared/tipos'
 import { api, useDatos } from './api'
@@ -80,8 +80,8 @@ function Editar({ producto, todo, cerrar, cambiado }: { producto: Producto | nul
   const guardar = async (d: FormData) => {
     const cambios: Record<string, unknown> = { descripcion: d.get('descripcion') }
     if (todo) {
-      const precio = aCentimos(String(d.get('precio')))
-      if (precio === null) throw new Error('Escribe el precio con números. Por ejemplo: 4,40')
+      const precio = aCentavos(String(d.get('precio')))
+      if (precio === null) throw new Error('Escribe el precio con números. Por ejemplo: 4.40')
       const minimo = Number(d.get('minimo'))
       Object.assign(cambios, { precio, minimo, visible: d.get('visible') === 'on' })
       if (!(fijo && actual!.categoria === 'bebida')) cambios.nombre = d.get('nombre')
@@ -125,8 +125,8 @@ function Editar({ producto, todo, cerrar, cambiado }: { producto: Producto | nul
           {todo && (
             <>
               <div className="grid gap-5 sm:grid-cols-2">
-                <Campo titulo="Precio en euros">
-                  <input name="precio" className="entrada" inputMode="decimal" defaultValue={actual ? (actual.precio / 100).toFixed(2).replace('.', ',') : ''} placeholder="4,40" />
+                <Campo titulo="Precio en dólares">
+                  <input name="precio" className="entrada" inputMode="decimal" defaultValue={actual ? (actual.precio / 100).toFixed(2) : ''} placeholder="4.40" />
                 </Campo>
                 {!actual?.sale && (
                   <Campo titulo="Avisar cuando queden">

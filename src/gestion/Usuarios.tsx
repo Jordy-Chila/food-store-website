@@ -134,7 +134,7 @@ export function Ajustes() {
             <input name="direccion" className="entrada" defaultValue={datos.direccion} maxLength={160} />
           </Campo>
           <Campo titulo="Impuesto incluido en los precios (%)" ayuda="Pregunta a tu asesor cuál te toca. Con 0, la factura no desglosa ninguno. Las facturas ya emitidas no cambian.">
-            <input name="impuesto" className="entrada max-w-32" inputMode="decimal" defaultValue={String(datos.impuesto).replace('.', ',')} />
+            <input name="impuesto" className="entrada max-w-32" inputMode="decimal" defaultValue={String(datos.impuesto)} />
           </Campo>
         </Formulario>
       )}

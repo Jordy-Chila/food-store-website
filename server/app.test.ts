@@ -153,7 +153,7 @@ describe('con equipo', () => {
     expect(dos.map((r) => r.datos.numero)).toEqual([1, 1])
     await pedir('admin', 'PATCH', `/api/productos/${id('fresa')}`, { precio: 500 })
     const r = await facturar([{ producto: id('fresa'), cantidad: 1 }], 440)
-    expect([r.estado, (r.datos as any).error]).toEqual([409, expect.stringContaining('5,00')])
+    expect([r.estado, (r.datos as any).error]).toEqual([409, expect.stringContaining('$5.00')])
     // La factura ya emitida conserva su precio.
     expect((await pedir<Factura>('admin', 'GET', '/api/facturas/1')).datos.lineas[0].precio).toBe(440)
   })
