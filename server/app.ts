@@ -89,12 +89,7 @@ const comoProducto = (f: FilaProducto): Producto => ({
   sale: f.sale_de === null ? null : { de: f.sale_de, nombre: f.base_nombre!, unidades: f.sale_unidades! },
 })
 
-export type Opciones = {
-  /** Permite crear el primer administrador desde el navegador, y solo desde este mismo equipo. Nunca en producción. */
-  primerUsoWeb?: boolean
-}
-
-export function crearApi(datos: Datos, { primerUsoWeb = false }: Opciones = {}) {
+export function crearApi(datos: Datos) {
   const { uno: fila, todos, hacer, junto } = datos
   const ahora = () => new Date().toISOString()
 
@@ -127,11 +122,6 @@ export function crearApi(datos: Datos, { primerUsoWeb = false }: Opciones = {}) 
     ponerGalleta(req, res, testigo, HORAS * 3600)
   }
   const cerrarSesiones = (usuarioId: number, menos = '') => hacer('DELETE FROM sesiones WHERE usuario_id = ? AND huella <> ?', usuarioId, menos)
-
-  const sinUsuarios = () => !fila('SELECT id FROM usuarios LIMIT 1')
-  const esteEquipo = (req: IncomingMessage) =>
-    /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress ?? '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '') && !req.headers['x-forwarded-for'] && !req.headers.forwarded
-  const puedeEstrenar = (req: IncomingMessage) => primerUsoWeb && esteEquipo(req)
 
   const nuevoUsuario = (nombre: string, usuario: string, cifrada: string, rol: Rol, factura: boolean) => {
     if (fila('SELECT id FROM usuarios WHERE usuario = ?', usuario)) throw new Fallo(409, `Ya hay alguien con el usuario «${usuario}».`)
@@ -169,9 +159,11 @@ export function crearApi(datos: Datos, { primerUsoWeb = false }: Opciones = {}) 
   }
 
   const rutas: Ruta[] = [
-    ['GET', /^\/api\/yo$/, 'todos', ({ req }): Yo => ({ usuario: quienEs(req), primerUso: sinUsuarios() ? (puedeEstrenar(req) ? 'web' : 'consola') : null })],
+    ['GET', /^\/api\/yo$/, 'todos', ({ req }): Yo => ({ usuario: quienEs(req) })],
 
+    // La web nunca crea la primera cuenta: eso solo se hace en el equipo del servidor.
     ['POST', /^\/api\/entrar$/, 'todos', async ({ req, res, cuerpo }) => {
+      if (!fila('SELECT id FROM usuarios LIMIT 1')) throw new Fallo(409, 'Todavía no hay ninguna cuenta. La del administrador se crea en el equipo donde está la web, con la orden «npm run crear-admin».')
       const { usuario, clave: escrita } = await cuerpo()
       const nombre = String(usuario ?? '').trim().toLowerCase().slice(0, 60)
       const suyas = llaves(req, nombre)
@@ -190,19 +182,6 @@ export function crearApi(datos: Datos, { primerUsoWeb = false }: Opciones = {}) 
       const testigo = testigoDe(req)
       if (testigo) hacer('DELETE FROM sesiones WHERE huella = ?', huella(testigo))
       ponerGalleta(req, res, '', 0)
-    }],
-
-    ['POST', /^\/api\/primer-uso$/, 'todos', async ({ req, res, cuerpo }) => {
-      const no = new Fallo(403, 'La primera cuenta ya está creada, o hay que crearla desde el servidor con «npm run crear-admin».')
-      if (!sinUsuarios() || !puedeEstrenar(req)) throw no
-      const d = await cuerpo()
-      const [nombre, usuario, cifrada] = [texto(d.nombre, 'tu nombre', 1, 60), nombreDeUsuario(d.usuario), await cifrar(clave(d.clave))]
-      const id = junto(() => {
-        if (!sinUsuarios()) throw no
-        return nuevoUsuario(nombre, usuario, cifrada, 'administrador', true)
-      })
-      abrirSesion(req, res, id)
-      return usuarioPorId(id)
     }],
 
     ['POST', /^\/api\/mi-clave$/, 'equipo', async ({ req, quien, cuerpo }) => {

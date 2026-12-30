@@ -21,6 +21,6 @@
 - Los productos se retiran, no se borran: las facturas antiguas los siguen citando.
 - Una factura no se edita ni se borra: se anula, con motivo, y conserva su número.
 - El precio lo pone el servidor. Dinero en céntimos enteros. Precios con impuesto incluido; el porcentaje empieza en 0 y lo fija el administrador.
-- El primer administrador lo crea el dueño, con su propia contraseña: en `/admin/` solo desde este equipo en desarrollo, o con `npm run crear-admin`.
+- El primer administrador lo crea el dueño, con su propia contraseña y solo con `npm run crear-admin`. La web solo permite iniciar sesión.
 
 **Fuera:** cobro en línea, pedidos desde la web y facturación fiscal homologada.

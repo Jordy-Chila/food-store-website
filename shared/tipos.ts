@@ -4,7 +4,7 @@ export const CATEGORIAS = { bebida: 'Bebidas', galleta: 'Galletas', pasteleria: 
 export type Categoria = keyof typeof CATEGORIAS
 
 export type Usuario = { id: number; nombre: string; usuario: string; rol: Rol; factura: boolean; activo: boolean }
-export type Yo = { usuario: Usuario | null; primerUso: 'web' | 'consola' | null }
+export type Yo = { usuario: Usuario | null }
 
 export type Producto = {
   id: number

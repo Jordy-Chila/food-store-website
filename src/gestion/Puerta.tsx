@@ -27,46 +27,23 @@ function Clave({ nombre, titulo, nueva, ayuda }: { nombre: string; titulo: strin
   )
 }
 
-/** Pantalla de acceso. La primera vez, crea la cuenta de quien administra. */
-function Acceso({ sistema, primerUso, entrar }: { sistema: string; primerUso: Yo['primerUso']; entrar: (usuario: Usuario) => void }) {
-  const campoUsuario = <input name="usuario" className="entrada" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus={!primerUso} required />
+/** Pantalla de acceso. Aquí solo se inicia sesión: las cuentas se dan en «Usuarios», y la primera con `npm run crear-admin`. */
+function Acceso({ sistema, entrar }: { sistema: string; entrar: (usuario: Usuario) => void }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[5fr_6fr]">
       <div className="flex flex-col justify-between gap-10 bg-marca px-6 py-7 text-marca-tinta sm:px-10 lg:py-10">
         <Marca sistema={sistema} />
-        <p className="ancha max-w-[14ch] text-4xl leading-[1.05] font-extrabold text-balance sm:text-5xl lg:pb-6 lg:text-6xl">{primerUso ? 'Crea la primera cuenta' : 'Acceso para el equipo'}</p>
+        <h1 className="ancha max-w-[14ch] text-4xl leading-[1.05] font-extrabold text-balance sm:text-5xl lg:pb-6 lg:text-6xl">Inicia sesión</h1>
       </div>
       <div className="flex items-start px-6 py-9 sm:px-10 lg:items-center lg:px-16">
         <div className="w-full max-w-md">
-          {primerUso === 'web' ? (
-            <Formulario
-              boton="Crear cuenta y entrar"
-              enviar={async (d) => {
-                if (d.get('clave') !== d.get('repetida')) throw new Error('Las dos contraseñas no son iguales.')
-                entrar(await api<Usuario>('POST', 'primer-uso', Object.fromEntries(d)))
-              }}
-            >
-              <p className="text-lg text-pretty">Será la cuenta de administrador: la que puede hacerlo todo y da acceso a los demás. Solo se crea una vez y solo desde este equipo.</p>
-              <Campo titulo="Tu nombre">
-                <input name="nombre" className="entrada" autoComplete="name" autoFocus required />
-              </Campo>
-              <Campo titulo="Usuario para entrar" ayuda="Sin espacios ni tildes. Por ejemplo, tu nombre.">
-                {campoUsuario}
-              </Campo>
-              <Clave nombre="clave" titulo="Contraseña" nueva ayuda="Al menos 10 caracteres." />
-              <Clave nombre="repetida" titulo="Repite la contraseña" nueva />
-            </Formulario>
-          ) : primerUso === 'consola' ? (
-            <p className="text-lg text-pretty">
-              Todavía no hay ninguna cuenta. Por seguridad, la primera se crea en el equipo donde está la web, con la orden <code className="rounded-md bg-suave px-1.5 py-0.5 font-mono text-base">npm run crear-admin</code>. Después, recarga esta página.
-            </p>
-          ) : (
-            <Formulario boton="Entrar" enviar={async (d) => entrar(await api<Usuario>('POST', 'entrar', Object.fromEntries(d)))}>
-              <Campo titulo="Usuario">{campoUsuario}</Campo>
-              <Clave nombre="clave" titulo="Contraseña" />
-              <p className="text-[15px] text-tenue">¿No la recuerdas? Quien administra puede ponerte una nueva.</p>
-            </Formulario>
-          )}
+          <Formulario boton="Iniciar sesión" enviar={async (d) => entrar(await api<Usuario>('POST', 'entrar', Object.fromEntries(d)))}>
+            <Campo titulo="Usuario">
+              <input name="usuario" className="entrada" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus required />
+            </Campo>
+            <Clave nombre="clave" titulo="Contraseña" />
+            <p className="text-[15px] text-pretty text-tenue">¿No tienes cuenta o no recuerdas la contraseña? Pídesela a quien administra ShopEat.</p>
+          </Formulario>
         </div>
       </div>
     </div>
@@ -113,7 +90,7 @@ export function Puerta({ sistema, secciones, otro }: {
 
   useEffect(() => {
     preguntar()
-    const fuera = () => setYo({ usuario: null, primerUso: null })
+    const fuera = () => setYo({ usuario: null })
     addEventListener(SIN_SESION, fuera)
     return () => removeEventListener(SIN_SESION, fuera)
   }, [preguntar])
@@ -128,7 +105,7 @@ export function Puerta({ sistema, secciones, otro }: {
       </div>
     )
   if (!yo) return null
-  if (!yo.usuario) return <Acceso sistema={sistema} primerUso={yo.primerUso} entrar={(usuario) => setYo({ usuario, primerUso: null })} />
+  if (!yo.usuario) return <Acceso sistema={sistema} entrar={(usuario) => setYo({ usuario })} />
 
   const usuario = yo.usuario
   const suyas = secciones(usuario)
@@ -146,7 +123,7 @@ export function Puerta({ sistema, secciones, otro }: {
             <button type="button" className="cursor-pointer py-2 underline underline-offset-4" onClick={() => setCambiando(true)}>
               Mi contraseña
             </button>
-            <button type="button" className="cursor-pointer py-2 underline underline-offset-4" onClick={() => api('POST', 'salir').finally(() => setYo({ usuario: null, primerUso: null }))}>
+            <button type="button" className="cursor-pointer py-2 underline underline-offset-4" onClick={() => api('POST', 'salir').finally(() => setYo({ usuario: null }))}>
               Salir
             </button>
           </div>

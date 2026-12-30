@@ -23,7 +23,7 @@ Hace falta Node 24. No hay que instalar ninguna base de datos.
 | `/admin/` | Productos, inventario, usuarios y datos de la factura |
 | `/facturacion/` | Nueva factura, facturas emitidas y productos facturados |
 
-La primera vez, con `npm run dev`, `/admin/` pide crear la cuenta de administrador. En producción se crea con `npm run crear-admin`.
+Las dos piden iniciar sesión, y desde la web nadie puede crearse una cuenta. La primera, la de administrador, se crea en el equipo del servidor con `npm run crear-admin`. Las demás las da un administrador en «Usuarios».
 
 | Rol | Puede |
 |---|---|

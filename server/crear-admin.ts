@@ -21,25 +21,48 @@ const secreto = async (pregunta: string) => {
   process.stdout.write('\n')
   return valor
 }
+/** Repite la pregunta hasta que la respuesta vale, para no tener que empezar de nuevo. */
+const hastaQueValga = async (leer: () => Promise<string>, pega: (valor: string) => string) => {
+  for (;;) {
+    const valor = await leer()
+    const fallo = pega(valor)
+    if (!fallo) return valor
+    console.log(`  ${fallo}`)
+  }
+}
 
 const datos = abrir(process.env.SHOPEAT_DATOS ?? join(resolve(import.meta.dirname, '..'), 'datos'))
-const nombre = (await consola.question('Nombre: ')).trim()
-const usuario = (await consola.question('Usuario para entrar: ')).trim().toLowerCase()
-const clave = await secreto('Contraseña (mínimo 10 caracteres): ')
-const otra = await secreto('Repítela: ')
+let hecho = false
+consola.on('close', () => {
+  if (hecho) return
+  console.log('\nCancelado: no se ha creado ninguna cuenta.')
+  process.exit(1)
+})
+
+console.log('Cuenta de administrador de ShopEat\n')
+const nombre = await hastaQueValga(
+  async () => (await consola.question('Tu nombre: ')).trim(),
+  (v) => (!v ? 'Falta el nombre.' : v.length > 60 ? 'Como mucho 60 caracteres.' : ''),
+)
+const usuario = await hastaQueValga(
+  async () => (await consola.question('Usuario para entrar: ')).trim().toLowerCase(),
+  (v) =>
+    !/^[a-z0-9._-]{3,30}$/.test(v) ? 'El usuario lleva de 3 a 30 letras sin tilde, números, punto o guion.'
+    : datos.uno('SELECT id FROM usuarios WHERE usuario = ?', v) ? `Ya hay alguien con el usuario «${v}». Elige otro.`
+    : '',
+)
+console.log('La contraseña lleva al menos 10 caracteres. No se verá nada mientras la escribes: es normal.')
+let clave = ''
+await hastaQueValga(
+  async () => {
+    clave = await hastaQueValga(() => secreto('Contraseña: '), (v) => (v.length < 10 ? `Tiene ${v.length} caracteres y necesita al menos 10.` : v.length > 200 ? 'Como mucho 200 caracteres.' : ''))
+    return secreto('Repítela: ')
+  },
+  (otra) => (otra === clave ? '' : 'Las dos contraseñas no son iguales. Escríbela otra vez.'),
+)
+hecho = true
 consola.close()
 
-const pega =
-  !nombre ? 'Falta el nombre.'
-  : !/^[a-z0-9._-]{3,30}$/.test(usuario) ? 'El usuario lleva de 3 a 30 letras sin tilde, números, punto o guion.'
-  : clave.length < 10 ? 'La contraseña necesita al menos 10 caracteres.'
-  : clave !== otra ? 'Las contraseñas no coinciden.'
-  : datos.uno('SELECT id FROM usuarios WHERE usuario = ?', usuario) ? `Ya hay alguien con el usuario «${usuario}».`
-  : ''
-if (pega) console.error(pega)
-else {
-  datos.hacer("INSERT INTO usuarios (nombre, usuario, clave, rol, factura, creado) VALUES (?, ?, ?, 'administrador', 1, ?)", nombre, usuario, await cifrar(clave), new Date().toISOString())
-  console.log(`Listo. Entra en /admin/ con el usuario «${usuario}».`)
-}
+datos.hacer("INSERT INTO usuarios (nombre, usuario, clave, rol, factura, creado) VALUES (?, ?, ?, 'administrador', 1, ?)", nombre, usuario, await cifrar(clave), new Date().toISOString())
+console.log(`\nListo. Ya puedes iniciar sesión en /admin/ con el usuario «${usuario}».`)
 datos.cerrar()
-process.exitCode = pega ? 1 : 0

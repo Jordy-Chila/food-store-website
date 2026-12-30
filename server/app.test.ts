@@ -41,9 +41,9 @@ const facturar = (lineas: { producto: number; cantidad: number }[], total: numbe
 beforeAll(async () => {
   cifrada = await cifrar(CLAVE)
 })
-const levantar = async (primerUsoWeb = false) => {
+const levantar = async () => {
   datos = abrir(':memory:')
-  const api = crearApi(datos, { primerUsoWeb })
+  const api = crearApi(datos)
   servidor = createServer(async (req, res) => void ((await api(req, res)) || res.writeHead(404).end('{}')))
   await new Promise<void>((listo) => servidor.listen(0, '127.0.0.1', listo))
   base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`
@@ -219,21 +219,17 @@ describe('con equipo', () => {
   })
 })
 
-describe('primer uso', () => {
-  const alta = { nombre: 'Dueña', usuario: 'duena', clave: 'una-clave-larga' }
-  it('en desarrollo se crea una sola vez y solo desde este equipo', async () => {
-    await levantar(true)
-    expect((await pedir(null, 'POST', '/api/primer-uso', alta, { 'x-forwarded-for': '8.8.8.8' })).estado).toBe(403)
-    expect((await pedir(null, 'GET', '/api/yo')).datos).toEqual({ usuario: null, primerUso: 'web' })
-    const dos = await Promise.all([alta, { ...alta, usuario: 'intruso' }].map((d) => pedir(null, 'POST', '/api/primer-uso', d)))
-    expect(dos.map((r) => r.estado).sort()).toEqual([200, 403])
-    expect((await pedir(null, 'GET', '/api/yo')).datos.primerUso).toBe(null)
-    bajar()
-  })
-  it('en producción no existe', async () => {
+describe('sin ninguna cuenta', () => {
+  it('la web no deja crear cuentas: solo iniciar sesión, y dice cómo se crea la primera', async () => {
     await levantar()
-    expect((await pedir(null, 'GET', '/api/yo')).datos.primerUso).toBe('consola')
-    expect((await pedir(null, 'POST', '/api/primer-uso', alta)).estado).toBe(403)
+    expect((await pedir(null, 'GET', '/api/yo')).datos).toEqual({ usuario: null })
+    const alta = { nombre: 'Intruso', usuario: 'intruso', clave: 'una-clave-larga', rol: 'administrador' }
+    expect((await pedir(null, 'POST', '/api/primer-uso', alta)).estado).toBe(404)
+    expect((await pedir(null, 'POST', '/api/usuarios', alta)).estado).toBe(401)
+    const r = await pedir<{ error: string }>(null, 'POST', '/api/entrar', { usuario: 'admin', clave: 'x' })
+    expect(r.estado).toBe(409)
+    expect(r.datos.error).toContain('npm run crear-admin')
+    expect(datos.uno<{ n: number }>('SELECT COUNT(*) AS n FROM usuarios')!.n).toBe(0)
     bajar()
   })
 })
