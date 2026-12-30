@@ -1,0 +1,2 @@
+- `bake-splash.mjs`: regenera la textura de la salpicadura (`npm run bake`).
+- `font-metrics.mjs`: mide los nombres en la fuente variable; de ahí salen los márgenes de `FitText`.

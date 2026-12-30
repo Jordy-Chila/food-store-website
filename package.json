@@ -1,0 +1,38 @@
+{
+  "name": "shopeat-landing",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "node server/main.ts",
+    "crear-admin": "node server/crear-admin.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "bake": "node scripts/bake-splash.mjs",
+    "miga": "python scripts/miga-web.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@react-three/fiber": "^8.18.0",
+    "framer-motion": "^15.0.3",
+    "gsap": "^3.15.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fontkit": "^3.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

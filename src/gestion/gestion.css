@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/standard.css';
+
+@theme inline {
+  --font-sans: 'Anybody Variable', system-ui, sans-serif;
+  --color-marca: var(--marca);
+  --color-marca-tinta: var(--marca-tinta);
+  --color-accion: var(--accion);
+  --color-accion-tinta: var(--accion-tinta);
+  --color-suave: var(--suave);
+  --color-linea: var(--linea);
+  --color-letra: var(--letra);
+  --color-tenue: var(--tenue);
+  --color-alerta: #b3261e;
+  --color-poco: #8a4b00;
+}
+
+/* Cada sistema tiene su color para que nadie dude de dónde está. */
+:root {
+  --marca: #0f3b22;
+  --marca-tinta: #ffffff;
+  --accion: #0f3b22;
+  --accion-tinta: #ffffff;
+  --activo: #bfe36a;
+  --activo-tinta: #0f3b22;
+  --suave: #eef5e2;
+  --linea: #d5dfd0;
+  --letra: #14261b;
+  --tenue: #50645a;
+}
+:root[data-sistema='facturacion'] {
+  --marca: #ff6b35;
+  --marca-tinta: #2b1208;
+  --accion: #2b1208;
+  --accion-tinta: #ffffff;
+  --activo: #ffffff;
+  --activo-tinta: #2b1208;
+  --suave: #fff0e8;
+  --linea: #ecd8cd;
+  --letra: #2b1208;
+  --tenue: #75574a;
+}
+
+body {
+  background: #fff;
+  color: var(--letra);
+  font-variation-settings: 'wdth' 100;
+  font-weight: 450;
+  line-height: 1.45;
+}
+:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 2px;
+}
+
+@layer components {
+.ancha {
+  font-variation-settings: 'wdth' 125;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 2px solid var(--linea);
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--tenue);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-fuerte {
+  border-color: var(--accion);
+  background: var(--accion);
+  color: var(--accion-tinta);
+}
+.btn-peligro {
+  color: #b3261e;
+}
+.pestana {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pestana[aria-current='page'] {
+  background: var(--activo);
+  color: var(--activo-tinta);
+}
+.entrada {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--linea);
+  border-radius: 13px;
+  background: #fff;
+  font-size: 17px;
+}
+.entrada:focus-visible {
+  outline: none;
+  border-color: var(--accion);
+}
+.eleccion {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 2px solid var(--linea);
+  border-radius: 13px;
+  cursor: pointer;
+}
+.eleccion:has(:checked) {
+  border-color: var(--accion);
+  background: var(--suave);
+}
+.eleccion:has(:focus-visible) {
+  outline: 3px solid var(--accion);
+  outline-offset: 2px;
+}
+.eleccion input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--accion);
+}
+}
+dialog.ventana {
+  margin: auto;
+  width: min(44rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  border-radius: 22px;
+  color: inherit;
+}
+dialog.ventana::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+/* Al imprimir sale solo la factura. */
+.hoja {
+  display: none;
+}
+@media print {
+  #root {
+    display: none;
+  }
+  .hoja {
+    display: block;
+  }
+  @page {
+    margin: 14mm;
+  }
+}

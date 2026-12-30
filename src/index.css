@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/standard.css';
+
+@theme inline {
+  --font-sans: 'Anybody Variable', system-ui, sans-serif;
+  --color-fondo: var(--bg);
+  --color-brillo: var(--glow);
+  --color-tono: var(--word);
+  --color-naranja: #ff6b35;
+  --color-crema: #f5f1e8;
+  --color-tinta: #2b1208;
+}
+
+:root {
+  --bg: #0f3b22;
+  --glow: #2f7438;
+  --word: #bfe36a;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
+  color: #fff;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+  font-variation-settings: 'wdth' 100;
+  font-weight: 430;
+  letter-spacing: 0.005em;
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.titular {
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 15px;
+  background: var(--word);
+  color: var(--bg);
+  font-weight: 750;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.boton:disabled {
+  cursor: default;
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+.boton:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* MIGA */
+.boton-miga {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.boton-miga:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.boton-miga:disabled {
+  cursor: default;
+  background: rgb(43 18 8 / 0.14);
+  color: #2b1208;
+}
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.24);
+  font-weight: 700;
+  cursor: pointer;
+}
+.opcion:has(:checked) {
+  background: #fff;
+}
+.opcion:has(:focus-visible) {
+  outline: 3px solid #2b1208;
+  outline-offset: 2px;
+}
+.nota {
+  max-width: 19rem;
+  font-size: 1.125rem;
+  font-weight: 560;
+  text-wrap: pretty;
+}
+#galletas :focus-visible {
+  outline-color: #2b1208;
+}
+
+/* El parámetro: un solo control de 0 a 1. */
+.sabor {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.sabor:active {
+  cursor: grabbing;
+}
+.sabor::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pista);
+}
+.sabor::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pista);
+}
+.sabor::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -13px;
+  border-radius: 12px;
+  border: 4px solid #fff;
+  background: var(--word);
+}
+.sabor::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 12px;
+  border: 4px solid #fff;
+  background: var(--word);
+}
+.sabor:focus-visible {
+  outline: none;
+}
+.sabor:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
